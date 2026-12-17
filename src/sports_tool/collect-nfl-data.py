@@ -1,5 +1,3 @@
-"""Download NFL statistics and reference data from nflverse."""
-
 from collections import Counter
 from datetime import date
 from http.client import HTTPException
@@ -16,7 +14,7 @@ URL = "https://github.com/nflverse/nflverse-data/releases/download"
 OUTPUT_DIR = Path(__file__).resolve().parents[2] / "data" / "raw" / "nfl"
 START_YEAR = 2020
 END_YEAR = 2026
-OVERWRITE = False  # Set to True to refresh historical seasons too.
+OVERWRITE = False  # The current season always refreshes.
 
 STAT_FOLDERS = {
     "week": "weekly",
@@ -33,7 +31,7 @@ REFERENCE_FILES = {
 
 def datasets():
     today = date.today()
-    # January and February games belong to the previous year's NFL season.
+    # January and February games count toward the previous season.
     current_season = today.year - 1 if today.month <= 2 else today.year
     for kind in ("player", "team"):
         tag = f"stats_{kind}"
@@ -56,7 +54,6 @@ def download(tag: str, destination: Path, refresh: bool) -> str:
     request = Request(
         f"{URL}/{tag}/{destination.name}", headers={"User-Agent": "SportStat-491Final"}
     )
-    # Keep the original until the entire replacement has been read successfully.
     with NamedTemporaryFile(
         dir=destination.parent, suffix=".part", delete_on_close=False
     ) as temp:
